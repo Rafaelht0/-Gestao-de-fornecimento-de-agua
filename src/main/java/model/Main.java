@@ -1,7 +1,4 @@
-import model.CompanhiaEstadual;
-import model.EmpresaPrivada;
-import model.CooperativaComunitaria;
-import model.IFornecedorAgua;
+package model;
 
 public class Main {
 
@@ -34,7 +31,7 @@ public class Main {
             System.out.println("\n==============================");
 
             fornecedor.captar(1000);
-            fornecedor.reservar(500);
+            fornecedor.reservar(800);
             fornecedor.distribuir(200);
 
             System.out.println(fornecedor.avaliar());

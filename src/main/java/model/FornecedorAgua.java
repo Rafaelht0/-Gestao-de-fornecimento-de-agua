@@ -1,4 +1,7 @@
 package model;
+import exception.CnpjInvalidoException;
+import exception.OperacaoInvalidaException;
+
 public abstract class FornecedorAgua implements IFornecedorAgua {
 
     private String nome;
@@ -41,22 +44,20 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
         this.nome = nome.trim();
     }
 
-    public String getCnpj() {
-        return cnpj;
-    }
+
 
     public void setCnpj(String cnpj) {
-        if (cnpj == null || !cnpj.matches("\\d{14}")) {
-            throw new IllegalArgumentException(
-                    "O CNPJ deve conter 14 digitos numericos."
+        if (cnpj == null || !cnpj.matches("\\d{14}")
+                || cnpj.matches("(\\d)\\1{13}")) {
+            throw new CnpjInvalidoException(
+                    "CNPJ invalido. Informe 14 numeros validos."
             );
         }
+
         this.cnpj = cnpj;
     }
 
-    public String getContato() {
-        return contato;
-    }
+
 
     public void setContato(String contato) {
         if (contato == null || contato.isBlank()) {
@@ -64,12 +65,21 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
                     "O contato e obrigatorio."
             );
         }
+
+        if (!contato.matches("[0-9() +-]+")) {
+            throw new IllegalArgumentException(
+                    "O contato deve conter apenas numeros e simbolos de telefone."
+            );
+        }
+
         this.contato = contato.trim();
     }
+
 
     public String getLocalizacao() {
         return localizacao;
     }
+
 
     public void setLocalizacao(String localizacao) {
         if (localizacao == null || localizacao.isBlank()) {
@@ -77,8 +87,16 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
                     "A localizacao e obrigatoria."
             );
         }
+
+        if (localizacao.trim().length() < 3) {
+            throw new IllegalArgumentException(
+                    "A localizacao deve ter pelo menos 3 caracteres."
+            );
+        }
+
         this.localizacao = localizacao.trim();
     }
+
 
     public double getCaptado() {
         return captado;
@@ -99,13 +117,12 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
         captado += volume;
     }
 
+
     protected void registrarReserva(double volume) {
         validarVolume(volume);
 
-        double disponivel = captado - reservado;
-
-        if (volume > disponivel) {
-            throw new IllegalArgumentException(
+        if (volume > captado - reservado) {
+            throw new OperacaoInvalidaException(
                     "Volume insuficiente para reserva."
             );
         }
@@ -113,11 +130,13 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
         reservado += volume;
     }
 
+
+
     protected void registrarDistribuicao(double volume) {
         validarVolume(volume);
 
         if (volume > reservado) {
-            throw new IllegalArgumentException(
+            throw new OperacaoInvalidaException(
                     "Volume reservado insuficiente para distribuicao."
             );
         }
@@ -125,6 +144,7 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
         reservado -= volume;
         distribuido += volume;
     }
+
 
     protected void validarVolume(double volume) {
         if (!Double.isFinite(volume) || volume <= 0) {
