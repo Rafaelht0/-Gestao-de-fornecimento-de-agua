@@ -50,6 +50,43 @@ public class EmpresaDAO {
         return lista;
     }
 
+
+    public FornecedorAgua buscarPorCnpj(String cnpj) throws ConexaoException, SQLException {
+        String sql = "SELECT * FROM empresa WHERE cnpj = ?";
+
+        try (Connection conn = ConexaoBanco.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, cnpj);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return montarEmpresa(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+
+    public List<FornecedorAgua> listarPorRegiao(String regiao) throws ConexaoException, SQLException {
+        String sql = "SELECT * FROM empresa WHERE regiao = ? ORDER BY nome";
+        List<FornecedorAgua> lista = new ArrayList<>();
+
+        try (Connection conn = ConexaoBanco.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, regiao);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(montarEmpresa(rs));
+                }
+            }
+        }
+        return lista;
+    }
+
     private String tipoDe(FornecedorAgua empresa) {
         if (empresa instanceof CompanhiaEstadual) {
             return "Estadual";
