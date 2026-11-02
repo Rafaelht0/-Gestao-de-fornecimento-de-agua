@@ -93,6 +93,16 @@ public abstract class FornecedorAgua implements IFornecedorAgua {
     }
 
 
+    public void restaurarVolumes(double captado, double reservado, double distribuido) {
+        if (captado < 0 || reservado < 0 || distribuido < 0) {
+            throw new IllegalArgumentException(
+                    "Os volumes não podem ser negativos"
+            );
+        }
+        this.captado = captado;
+        this.reservado = reservado;
+        this.distribuido = distribuido;
+    }
 
     protected void registrarCaptacao(double volume) {
         validarVolume(volume);
