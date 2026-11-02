@@ -87,6 +87,43 @@ public class EmpresaDAO {
         return lista;
     }
 
+
+    public boolean atualizar(FornecedorAgua empresa) throws ConexaoException, SQLException {
+        String sql = "UPDATE empresa SET nome = ?, telefone = ?, regiao = ?, tipo_empresa = ?, "
+                + "captado = ?, reservado = ?, distribuido = ? "
+                + "WHERE cnpj = ?";
+
+        try (Connection conn = ConexaoBanco.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, empresa.getNome());
+            ps.setString(2, empresa.getContato());
+            ps.setString(3, empresa.getLocalizacao());
+            ps.setString(4, tipoDe(empresa));
+            ps.setDouble(5, empresa.getCaptado());
+            ps.setDouble(6, empresa.getReservado());
+            ps.setDouble(7, empresa.getDistribuido());
+            ps.setString(8, empresa.getCnpj());
+
+            int linhas = ps.executeUpdate();
+            return linhas > 0;
+        }
+    }
+
+
+    public boolean excluir(String cnpj) throws ConexaoException, SQLException {
+        String sql = "DELETE FROM empresa WHERE cnpj = ?";
+
+        try (Connection conn = ConexaoBanco.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, cnpj);
+
+            int linhas = ps.executeUpdate();
+            return linhas > 0;
+        }
+    }
+
     private String tipoDe(FornecedorAgua empresa) {
         if (empresa instanceof CompanhiaEstadual) {
             return "Estadual";
