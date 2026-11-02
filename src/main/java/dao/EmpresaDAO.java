@@ -8,7 +8,10 @@ import model.FornecedorAgua;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmpresaDAO {
     public void cadastrar(FornecedorAgua empresa) throws ConexaoException, SQLException {
@@ -32,6 +35,21 @@ public class EmpresaDAO {
         }
     }
 
+    public List<FornecedorAgua> listarTodas() throws ConexaoException, SQLException {
+        String sql = "SELECT * FROM empresa ORDER BY nome";
+        List<FornecedorAgua> lista = new ArrayList<>();
+
+        try (Connection conn = ConexaoBanco.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(montarEmpresa(rs));
+            }
+        }
+        return lista;
+    }
+
     private String tipoDe(FornecedorAgua empresa) {
         if (empresa instanceof CompanhiaEstadual) {
             return "Estadual";
@@ -41,6 +59,31 @@ public class EmpresaDAO {
             return "Cooperativa";
         }
         throw new IllegalArgumentException("Tipo de empresa desconhecido.");
+    }
+
+    private FornecedorAgua montarEmpresa(ResultSet rs) throws SQLException {
+        String nome = rs.getString("nome");
+        String cnpj = rs.getString("cnpj");
+        String contato = rs.getString("telefone");
+        String regiao = rs.getString("regiao");
+        String tipo = rs.getString("tipo_empresa");
+
+        FornecedorAgua empresa;
+        if (tipo.equals("Estadual")) {
+            empresa = new CompanhiaEstadual(nome, cnpj, contato, regiao);
+        } else if (tipo.equals("Privada")) {
+            empresa = new EmpresaPrivada(nome, cnpj, contato, regiao);
+        } else if (tipo.equals("Cooperativa")) {
+            empresa = new CooperativaComunitaria(nome, cnpj, contato, regiao);
+        } else {
+            throw new SQLException("Tipo desconhecido no banco: " + tipo);
+        }
+        empresa.restaurarVolumes(
+                rs.getDouble("captado"),
+                rs.getDouble("reservado"),
+                rs.getDouble("distribuido")
+        );
+        return empresa;
     }
 
 }
