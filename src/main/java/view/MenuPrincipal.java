@@ -60,8 +60,14 @@ public class MenuPrincipal {
         try {
             dao.cadastrar(lerFornecedor());
             System.out.println("Fornecedor cadastrado com sucesso.");
-        } catch (ConexaoException | SQLException e) {
-            System.out.println("Erro ao cadastrar: " + e.getMessage());
+        } catch (ConexaoException e) {
+            System.out.println("Erro de conexao: " + e.getMessage());
+        } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                System.out.println("CNPJ ou e-mail ja cadastrado.");
+            } else {
+                System.out.println("Erro ao cadastrar: " + e.getMessage());
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Dados invalidos: " + e.getMessage());
         }
@@ -195,14 +201,15 @@ public class MenuPrincipal {
         }
     }
 
-    private FornecedorAgua lerFornecedor() {
+    private FornecedorAgua lerFornecedor() throws ConexaoException, SQLException  {
         String tipo = lerOpcao("Tipo (1-Estadual, 2-Privada, 3-Cooperativa)", "Tipo invalido.");
         String nome = lerNome();
-        String cnpj = lerCnpj();
+        String cnpj = lerCnpjNovo();
         String telefone = lerTelefone();
         String email = lerEmail();
         String endereco = lerEndereco();
         String regiao = lerRegiao();
+
 
         return switch (tipo) {
             case "1" -> new CompanhiaEstadual(nome, cnpj, telefone, email, endereco, regiao);
@@ -235,6 +242,18 @@ public class MenuPrincipal {
 
     private String lerCnpj() {
         return lerCampo("CNPJ", "(?!([0-9])\\1{13}$)\\d{14}", "Informe 14 numeros validos.");
+    }
+
+    private String lerCnpjNovo() throws ConexaoException, SQLException {
+        while (true) {
+            String cnpj = lerCnpj();
+
+            if (dao.buscarPorCnpj(cnpj) == null) {
+                return cnpj;
+            }
+
+            System.out.println("CNPJ ja cadastrado. Informe outro.");
+        }
     }
 
     private String lerTelefone() {
