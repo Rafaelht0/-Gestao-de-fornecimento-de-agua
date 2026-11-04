@@ -35,6 +35,7 @@ public class MenuPrincipal {
                 case "5" -> listarPorRegiao();
                 case "6" -> avaliar();
                 case "7" -> operarVolumes();
+                case "8" -> panorama();
                 case "0" -> System.out.println("Sistema encerrado.");
                 default -> System.out.println("Opcao invalida.");
             }
@@ -50,6 +51,7 @@ public class MenuPrincipal {
         System.out.println("5 - Listar por regiao");
         System.out.println("6 - Avaliar fornecedores");
         System.out.println("7 - Captar, reservar ou distribuir agua");
+        System.out.println("8 - Panorama por regiao");
         System.out.println("0 - Sair");
         System.out.print("Opcao: ");
     }
@@ -99,8 +101,24 @@ public class MenuPrincipal {
 
     private void excluir() {
         try {
-            boolean excluiu = dao.excluir(lerCnpj());
-            System.out.println(excluiu ? "Fornecedor excluido com sucesso." : "Fornecedor nao encontrado.");
+            String cnpj = lerCnpj();
+            FornecedorAgua fornecedor = dao.buscarPorCnpj(cnpj);
+
+            if (fornecedor == null) {
+                System.out.println("Fornecedor nao encontrado.");
+                return;
+            }
+
+            System.out.print("Excluir " + fornecedor.getNome() + "? (S/N): ");
+            String resposta = entrada.nextLine().trim();
+
+            if (!resposta.equalsIgnoreCase("S")) {
+                System.out.println("Exclusao cancelada.");
+                return;
+            }
+
+            dao.excluir(cnpj);
+            System.out.println("Fornecedor excluido com sucesso.");
         } catch (ConexaoException | SQLException e) {
             System.out.println("Erro ao excluir: " + e.getMessage());
         }
@@ -111,6 +129,25 @@ public class MenuPrincipal {
             mostrarFornecedores(dao.listarPorRegiao(lerRegiao()));
         } catch (ConexaoException | SQLException e) {
             System.out.println("Erro ao listar: " + e.getMessage());
+        }
+    }
+
+    private void panorama() {
+        String[] regioes = {"Sertão", "Agreste", "Zona da Mata", "Região Metropolitana"};
+
+        try {
+            System.out.println("\n--- Panorama por regiao ---");
+            for (String regiao : regioes) {
+                List<FornecedorAgua> lista = dao.listarPorRegiao(regiao);
+
+                if (lista.isEmpty()) {
+                    System.out.println(regiao + ": SEM FORNECEDOR CADASTRADO");
+                } else {
+                    System.out.println(regiao + ": " + lista.size() + " fornecedor(es)");
+                }
+            }
+        } catch (ConexaoException | SQLException e) {
+            System.out.println("Erro ao consultar regioes: " + e.getMessage());
         }
     }
 
