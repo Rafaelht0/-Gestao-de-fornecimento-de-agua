@@ -265,7 +265,8 @@ public class MenuPrincipal {
     }
 
     private String lerEndereco() {
-        return lerCampo("Endereco", ".{1,50}", "Informe ate 50 caracteres.");
+        return lerCampo("Endereco", "(?=(?:.*\\p{L}){3}).{5,50}",
+                "Informe um endereco valido (ex: Rua das Flores, 123).");
     }
 
     private double lerVolume() {
