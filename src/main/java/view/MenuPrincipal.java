@@ -206,7 +206,7 @@ public class MenuPrincipal {
         String nome = lerNome();
         String cnpj = lerCnpjNovo();
         String telefone = lerTelefone();
-        String email = lerEmail();
+        String email = lerEmailNovo();
         String endereco = lerEndereco();
         String regiao = lerRegiao();
 
@@ -256,6 +256,18 @@ public class MenuPrincipal {
         }
     }
 
+    private String lerEmailNovo() throws ConexaoException, SQLException {
+        while (true) {
+            String email = lerEmail();
+
+            if (email.isEmpty() || !dao.emailExiste(email)) {
+                return email;
+            }
+
+            System.out.println("E-mail ja cadastrado. Informe outro.");
+        }
+    }
+
     private String lerTelefone() {
         return lerCampo("Telefone", "\\d{1,15}", "Use apenas numeros.");
     }
@@ -285,7 +297,7 @@ public class MenuPrincipal {
 
     private String lerRegiao() {
         while (true) {
-            System.out.print("Regiao: ");
+            System.out.print("Regiao (Sertao, Agreste, Zona da Mata ou Regiao Metropolitana): ");
             String regiao = entrada.nextLine().trim().toLowerCase();
 
             switch (regiao) {

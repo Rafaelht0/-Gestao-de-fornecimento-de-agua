@@ -76,6 +76,22 @@ public class EmpresaDAO {
         return null;
     }
 
+    public boolean emailExiste(String email) throws ConexaoException, SQLException {
+        String sql = "SELECT 1 FROM empresa WHERE email = ?";
+
+        try (Connection conn = ConexaoBanco.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw erroCrud("verificar o e-mail", e);
+        }
+    }
+
 
     public List<FornecedorAgua> listarPorRegiao(String regiao) throws ConexaoException, SQLException {
         String sql = "SELECT * FROM empresa WHERE regiao = ? ORDER BY nome";
