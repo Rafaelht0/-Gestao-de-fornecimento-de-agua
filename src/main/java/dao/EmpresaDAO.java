@@ -16,8 +16,8 @@ import java.util.List;
 public class EmpresaDAO {
     public void cadastrar(FornecedorAgua empresa) throws ConexaoException, SQLException {
         String sql = "INSERT INTO EMPRESA "
-                + "(nome, cnpj, telefone, regiao, tipo_empresa, captado, reservado, distribuido) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                + "(nome, cnpj, telefone, email, endereco, regiao, tipo_empresa, captado, reservado, distribuido) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConexaoBanco.getConexao();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -25,13 +25,17 @@ public class EmpresaDAO {
             ps.setString(1, empresa.getNome());
             ps.setString(2, empresa.getCnpj());
             ps.setString(3, empresa.getContato());
-            ps.setString(4, empresa.getLocalizacao());
-            ps.setString(5, tipoDe(empresa));
-            ps.setDouble(6, empresa.getCaptado());
-            ps.setDouble(7, empresa.getReservado());
-            ps.setDouble(8, empresa.getDistribuido());
+            ps.setString(4, empresa.getEmail());
+            ps.setString(5, empresa.getEndereco());
+            ps.setString(6, empresa.getLocalizacao());
+            ps.setString(7, tipoDe(empresa));
+            ps.setDouble(8, empresa.getCaptado());
+            ps.setDouble(9, empresa.getReservado());
+            ps.setDouble(10, empresa.getDistribuido());
 
             ps.executeUpdate();
+        } catch (SQLException e) {
+            throw erroCrud("cadastrar o fornecedor", e);
         }
     }
 
@@ -46,6 +50,8 @@ public class EmpresaDAO {
             while (rs.next()) {
                 lista.add(montarEmpresa(rs));
             }
+        } catch (SQLException e) {
+            throw erroCrud("listar os fornecedores", e);
         }
         return lista;
     }
@@ -64,6 +70,8 @@ public class EmpresaDAO {
                     return montarEmpresa(rs);
                 }
             }
+        } catch (SQLException e) {
+            throw erroCrud("buscar o fornecedor", e);
         }
         return null;
     }
@@ -83,30 +91,35 @@ public class EmpresaDAO {
                     lista.add(montarEmpresa(rs));
                 }
             }
+        } catch (SQLException e) {
+            throw erroCrud("listar os fornecedores por região", e);
         }
         return lista;
     }
 
 
     public boolean atualizar(FornecedorAgua empresa) throws ConexaoException, SQLException {
-        String sql = "UPDATE empresa SET nome = ?, telefone = ?, regiao = ?, tipo_empresa = ?, "
-                + "captado = ?, reservado = ?, distribuido = ? "
-                + "WHERE cnpj = ?";
+        String sql = "UPDATE empresa SET nome = ?, telefone = ?, email = ?, endereco = ?, regiao = ?, "
+                + "tipo_empresa = ?, captado = ?, reservado = ?, distribuido = ? WHERE cnpj = ?";
 
         try (Connection conn = ConexaoBanco.getConexao();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, empresa.getNome());
             ps.setString(2, empresa.getContato());
-            ps.setString(3, empresa.getLocalizacao());
-            ps.setString(4, tipoDe(empresa));
-            ps.setDouble(5, empresa.getCaptado());
-            ps.setDouble(6, empresa.getReservado());
-            ps.setDouble(7, empresa.getDistribuido());
-            ps.setString(8, empresa.getCnpj());
+            ps.setString(3, empresa.getEmail());
+            ps.setString(4, empresa.getEndereco());
+            ps.setString(5, empresa.getLocalizacao());
+            ps.setString(6, tipoDe(empresa));
+            ps.setDouble(7, empresa.getCaptado());
+            ps.setDouble(8, empresa.getReservado());
+            ps.setDouble(9, empresa.getDistribuido());
+            ps.setString(10, empresa.getCnpj());
 
             int linhas = ps.executeUpdate();
             return linhas > 0;
+        } catch (SQLException e) {
+            throw erroCrud("atualizar o fornecedor", e);
         }
     }
 
@@ -121,7 +134,18 @@ public class EmpresaDAO {
 
             int linhas = ps.executeUpdate();
             return linhas > 0;
+        } catch (SQLException e) {
+            throw erroCrud("excluir o fornecedor", e);
         }
+    }
+
+    private SQLException erroCrud(String operacao, SQLException causa) {
+        return new SQLException(
+                "Não foi possível " + operacao + ". Verifique os dados e o banco de dados.",
+                causa.getSQLState(),
+                causa.getErrorCode(),
+                causa
+        );
     }
 
     private String tipoDe(FornecedorAgua empresa) {
@@ -139,16 +163,18 @@ public class EmpresaDAO {
         String nome = rs.getString("nome");
         String cnpj = rs.getString("cnpj");
         String contato = rs.getString("telefone");
+        String email = rs.getString("email");
+        String endereco = rs.getString("endereco");
         String regiao = rs.getString("regiao");
         String tipo = rs.getString("tipo_empresa");
 
         FornecedorAgua empresa;
         if (tipo.equals("Estadual")) {
-            empresa = new CompanhiaEstadual(nome, cnpj, contato, regiao);
+            empresa = new CompanhiaEstadual(nome, cnpj, contato, email, endereco, regiao);
         } else if (tipo.equals("Privada")) {
-            empresa = new EmpresaPrivada(nome, cnpj, contato, regiao);
+            empresa = new EmpresaPrivada(nome, cnpj, contato, email, endereco, regiao);
         } else if (tipo.equals("Cooperativa")) {
-            empresa = new CooperativaComunitaria(nome, cnpj, contato, regiao);
+            empresa = new CooperativaComunitaria(nome, cnpj, contato, email, endereco, regiao);
         } else {
             throw new SQLException("Tipo desconhecido no banco: " + tipo);
         }

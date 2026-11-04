@@ -6,6 +6,11 @@ public class CooperativaComunitaria extends FornecedorAgua {
         super(nome, cnpj, contato, localizacao);
     }
 
+    public CooperativaComunitaria(String nome, String cnpj, String contato, String email,
+                                  String endereco, String localizacao) {
+        super(nome, cnpj, contato, email, endereco, localizacao);
+    }
+
     @Override
     public void captar(double volume) {
         registrarCaptacao(volume);
@@ -26,10 +31,15 @@ public class CooperativaComunitaria extends FornecedorAgua {
 
     @Override
     public String avaliar() {
-        return "Cooperativa comunitária " + getNome()
-                + " avaliada. Volume captado: " + getCaptado()
-                + " litros, reservado: " + getReservado()
-                + " litros e distribuído: " + getDistribuido() + " litros.";
+        double cobertura = calcularCobertura();
+
+        if (cobertura >= 50) {
+            return resultadoAvaliacao("Cooperativa comunitaria: excelente");
+        }
+        if (cobertura >= 20) {
+            return resultadoAvaliacao("Cooperativa comunitaria: regular");
+        }
+        return resultadoAvaliacao("Cooperativa comunitaria: baixa cobertura");
     }
 }
 

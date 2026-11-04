@@ -12,6 +12,11 @@ public class CompanhiaEstadual extends FornecedorAgua {
         super(nome, cnpj, contato, localizacao);
     }
 
+    public CompanhiaEstadual(String nome, String cnpj, String contato, String email,
+                             String endereco, String localizacao) {
+        super(nome, cnpj, contato, email, endereco, localizacao);
+    }
+
     @Override
     public void captar(double volume) {
         registrarCaptacao(volume);
@@ -38,6 +43,14 @@ public class CompanhiaEstadual extends FornecedorAgua {
 
     @Override
     public String avaliar() {
-        return "Companhia estadual: avaliacao de cobertura e regularidade.";
+        double cobertura = calcularCobertura();
+
+        if (cobertura >= 70) {
+            return resultadoAvaliacao("Companhia estadual: excelente");
+        }
+        if (cobertura >= 40) {
+            return resultadoAvaliacao("Companhia estadual: regular");
+        }
+        return resultadoAvaliacao("Companhia estadual: baixa cobertura");
     }
 }

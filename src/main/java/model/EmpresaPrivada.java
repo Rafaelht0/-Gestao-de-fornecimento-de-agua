@@ -5,6 +5,11 @@ public class EmpresaPrivada extends FornecedorAgua {
         super(nome, cnpj, contato, localizacao);
     }
 
+    public EmpresaPrivada(String nome, String cnpj, String contato, String email,
+                          String endereco, String localizacao) {
+        super(nome, cnpj, contato, email, endereco, localizacao);
+    }
+
     @Override
     public void captar(double volume) {
         registrarCaptacao(volume);
@@ -25,9 +30,14 @@ public class EmpresaPrivada extends FornecedorAgua {
 
     @Override
     public String avaliar() {
-        return "Empresa privada " + getNome()
-                + " avaliada. Volume captado: " + getCaptado()
-                + " litros, reservado: " + getReservado()
-                + " litros e distribuído: " + getDistribuido() + " litros.";
+        double cobertura = calcularCobertura();
+
+        if (cobertura >= 60) {
+            return resultadoAvaliacao("Empresa privada: excelente");
+        }
+        if (cobertura >= 30) {
+            return resultadoAvaliacao("Empresa privada: regular");
+        }
+        return resultadoAvaliacao("Empresa privada: baixa cobertura");
     }
 }
